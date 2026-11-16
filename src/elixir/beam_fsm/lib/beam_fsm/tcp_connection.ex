@@ -107,7 +107,7 @@ defmodule BeamFsm.TcpConnection do
     :gen_tcp.send(socket, 0)
   end
 
-  defp handle_bytes(_socket, <<"ST", len::16-big, 4, data>> = frame, peer_id) do
+  defp handle_bytes(_socket, <<"ST", len::16-big, 4, data::binary>> = frame, peer_id) do
     IO.inspect(len)
     IO.inspect(data)
     send(peer_id, {:data_from_prefix_generator, frame})
