@@ -25,36 +25,41 @@ defmodule BeamFsm.Acker do
 
   @impl true
   def handle_call({:complete, rootId, rootId, list}, _, state)
-      when is_map_key(state, rootId) and length(list) > 0 do
+  when is_map_key(state, rootId) and length(list) > 0 do
     new_map_set = MapSet.new(list)
     new_state = Map.put(state, rootId, new_map_set)
     {:reply, :ok, new_state}
   end
 
   def handle_call({:complete, rootId, completed, list}, _, state) when length(list) > 0 do
-	old_map_set = Map.get(state, rootId, nil)
-	case old_map_set do
-	  nil ->
-	    {:reply, {:error, :unknown_error}, state}
-	    _ ->
-	    intermediate_map_set = MapSet.delete(old_map_set, completed)
-	    new_map_set = Enum.into(list, intermediate_map_set)
-	    new_state = Map.put(state, rootId, new_map_set)
-	    {:reply, :ok, new_state}
-	end
+    old_map_set = Map.get(state, rootId, nil)
+    case old_map_set do
+      nil ->
+	{:reply, {:error, :unknown_error}, state}
+      _ ->
+	intermediate_map_set = MapSet.delete(old_map_set, completed)
+	new_map_set = Enum.into(list, intermediate_map_set)
+	new_state = Map.put(state, rootId, new_map_set)
+	{:reply, :ok, new_state}
+    end
   end
 
   def handle_call({:complete, rootId, completed, []}, _, state) do
     old_map_set = Map.get(state, rootId, nil)
-    intermediate_map_set = MapSet.delete(old_map_set, completed)
-    case MapSet.size(intermediate_map_set) do
-      0 ->
-	IO.puts("Global ack here")
-	new_state = Map.delete(state, rootId)
-	{:reply, :ok, new_state}
+    case old_map_set do
+      nil ->
+	{:reply, {:error, :unknown_error}, state}
       _->
-	new_state = Map.put(state, rootId, intermediate_map_set)
-	{:reply, :ok, new_state}
+	intermediate_map_set = MapSet.delete(old_map_set, completed)
+	case MapSet.size(intermediate_map_set) do
+	  0 ->
+	    IO.puts("Global ack here")
+	    new_state = Map.delete(state, rootId)
+	    {:reply, :ok, new_state}
+	  _->
+	      new_state = Map.put(state, rootId, intermediate_map_set)
+	      {:reply, :ok, new_state}
 	end
+    end
   end
 end
