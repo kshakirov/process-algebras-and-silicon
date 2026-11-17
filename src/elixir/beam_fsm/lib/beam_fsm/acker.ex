@@ -11,15 +11,24 @@ defmodule BeamFsm.Acker do
     {:ok, %{}}
   end
 
+  def begin_root(root_id, msg_id) do
+    GenServer.call(__MODULE__, {:begin_root, root_id, msg_id})
+  end
+
+  def complete(root_id, msg_id, list) do
+    GenServer.call(__MODULE__, {:complete, root_id, msg_id, list})
+  end
+
+  
   @impl true
-  def handle_call({:begin_root, rootId}, _, state) when is_map_key(state, rootId) do
+  def handle_call({:begin_root, rootId, _msgId}, _, state) when is_map_key(state, rootId) do
     # maybe we should treat it as error
 
     {:reply, {:error, :root_already_exists}, state}
   end
 
-  def handle_call({:begin_root, rootId}, _, state) when not is_map_key(state, rootId) do
-    new_state = Map.put(state, rootId, MapSet.new())
+  def handle_call({:begin_root, rootId, msgId}, _, state) when not is_map_key(state, rootId) do
+    new_state = Map.put(state, rootId, MapSet.new([msgId]))
     {:reply, :ok, new_state}
   end
 
@@ -57,8 +66,8 @@ defmodule BeamFsm.Acker do
 	    new_state = Map.delete(state, rootId)
 	    {:reply, :ok, new_state}
 	  _->
-	      new_state = Map.put(state, rootId, intermediate_map_set)
-	      {:reply, :ok, new_state}
+	    new_state = Map.put(state, rootId, intermediate_map_set)
+	    {:reply, :ok, new_state}
 	end
     end
   end
