@@ -1,4 +1,5 @@
 defmodule BeamFsm.TcpConnection do
+  alias BeamFsm.Acker
   def start do
     spawn(fn -> await_socket() end)
   end
@@ -108,13 +109,17 @@ defmodule BeamFsm.TcpConnection do
   end
 
   defp handle_bytes(_socket, <<"ST", len::16-big, 4, data::binary>> = frame, peer_id) do
-    IO.inspect(len)
-    IO.inspect(data)
     send(peer_id, {:data_from_prefix_generator, frame})
+    :ok
+  end
+
+  defp handle_bytes(_socket, <<"ST", 33::16-big, 7, rootId::binary-size(16), msgId::binary-size(16)>> ,_) do
+    send(Acker, {:begin_root, rootId,msgId, self()})
 
     :ok
   end
 
+  
   defp handle_bytes(socket, _bytes, _peer_id) do
     :gen_tcp.send(socket, "ERROR UNKNOWN_REQUEST")
   end
