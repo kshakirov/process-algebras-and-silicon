@@ -32,11 +32,16 @@ defmodule BeamFsm.Acker do
   end
 
   def handle_call({:complete, rootId, completed, list}, _, state) when length(list) > 0 do
-    old_map_set = Map.get(state, rootId, nil)
-    intermediate_map_set = MapSet.delete(old_map_set, completed)
-    new_map_set = Enum.into(list, intermediate_map_set)
-    new_state = Map.put(state, rootId, new_map_set)
-    {:reply, :ok, new_state}
+	old_map_set = Map.get(state, rootId, nil)
+	case old_map_set do
+	  nil ->
+	    {:reply, {:error, :unknown_error}, state}
+	    _ ->
+	    intermediate_map_set = MapSet.delete(old_map_set, completed)
+	    new_map_set = Enum.into(list, intermediate_map_set)
+	    new_state = Map.put(state, rootId, new_map_set)
+	    {:reply, :ok, new_state}
+	end
   end
 
   def handle_call({:complete, rootId, completed, []}, _, state) do
