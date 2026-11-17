@@ -114,7 +114,7 @@ defmodule BeamFsm.TcpConnection do
   end
 
   defp handle_bytes(_socket, <<"ST", 33::16-big, 7, rootId::binary-size(16), msgId::binary-size(16)>> ,_) do
-    send(Acker, {:begin_root, rootId,msgId, self()})
+    Acker.begin_root(rootId,msgId)
 
     :ok
   end

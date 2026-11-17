@@ -8,7 +8,8 @@ defmodule BeamFsm.Application do
   def start(_type, _args) do
     children = [
       BeamFsm.TcpServer,
-      BeamFsm.OrchestratorClient
+      BeamFsm.OrchestratorClient,
+      BeamFsm.Acker
     ]
 
     Supervisor.start_link(children,
