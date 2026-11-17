@@ -42,7 +42,14 @@ defmodule BeamFsm.Acker do
   def handle_call({:complete, rootId, completed, []}, _, state) do
     old_map_set = Map.get(state, rootId, nil)
     intermediate_map_set = MapSet.delete(old_map_set, completed)
-    new_state = Map.put(state, rootId, intermediate_map_set)
-    {:reply, :ok, new_state}
+    case MapSet.size(intermediate_map_set) do
+      0 ->
+	IO.puts("Global ack here")
+	new_state = Map.delete(state, rootId)
+	{:reply, :ok, new_state}
+      _->
+	new_state = Map.put(state, rootId, intermediate_map_set)
+	{:reply, :ok, new_state}
+	end
   end
 end
