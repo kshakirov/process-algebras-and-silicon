@@ -1,5 +1,6 @@
 defmodule BeamFsm.OrchestratorClient do
   use GenServer
+  require Logger
   @host {127, 0, 0, 1}
   @port 9400
   def start_link(_args) do
@@ -42,7 +43,7 @@ defmodule BeamFsm.OrchestratorClient do
 
   @impl true
   def handle_info({:tcp, socket, bytes}, state) do
-    IO.inspect(bytes, label: "Received from Prolog")
+    Logger.debug("Received #{byte_size(bytes)} bytes from Prolog")
     response = handle_prolog_response(socket, state.data <> bytes)
 
     new_state =
@@ -51,12 +52,12 @@ defmodule BeamFsm.OrchestratorClient do
           %{state | data: tail}
 
         {data, <<>>} ->
-          IO.puts("Matches without tail")
+          Logger.debug("Complete Prolog response without tail")
           send(BeamFsm.TcpServer, {:topology_map, data})
           %{state | data: <<>>}
 
         {data, tail} ->
-          IO.puts("Matches with tail")
+          Logger.debug("Complete Prolog response with tail")
           send(BeamFsm.TcpServer, {:topology_map, data})
           %{state | data: tail}
       end
@@ -67,21 +68,21 @@ defmodule BeamFsm.OrchestratorClient do
 
   @impl true
   def handle_info({:createTopology, bytes}, state) do
-    IO.inspect(bytes, label: "Received from Tcp Connection")
+    Logger.debug("Received #{byte_size(bytes)} topology bytes from TCP connection")
     :gen_tcp.send(state.socket, bytes)
-    IO.puts("All data sent to Prolog")
+    Logger.debug("Topology data sent to Prolog")
     {:noreply, state}
   end
 
   defp handle_prolog_response(socket, <<"ST", payload_length::16-big, data::binary>>)
        when byte_size(data) < payload_length do
-    IO.puts("My handler is not yet  working, not enough bytes ")
+    Logger.debug("Incomplete response from Prolog")
     {<<>>, <<"ST", payload_length::16-big, data::binary>>}
   end
 
   defp handle_prolog_response(socket, <<"ST", payload_length::16-big, 6, data::binary>>)
        when byte_size(data) >= payload_length - 1 do
-    IO.puts("My handler is working ")
+    Logger.debug("Decoded response from Prolog")
 
     {<<"ST", payload_length::16-big, 6, binary_part(data, 0, payload_length - 1)::binary>>,
      binary_part(data, payload_length - 1, byte_size(data) - (payload_length - 1))}

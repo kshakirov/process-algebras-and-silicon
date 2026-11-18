@@ -1,5 +1,6 @@
 defmodule BeamFsm.TcpServer do
   use GenServer
+  require Logger
 
   @port 9300
 
@@ -37,7 +38,7 @@ defmodule BeamFsm.TcpServer do
   def handle_info({:register, node_id, pid}, state) do
     nodes = Map.put(state.nodes, node_id, pid)
     handle_nodes(nodes, state.topology_map)
-    IO.inspect(nodes, label: "Registered nodes")
+    Logger.debug("Registered nodes: #{inspect(Map.keys(nodes))}")
 
     {:noreply, %{state | nodes: nodes}}
   end
@@ -47,8 +48,7 @@ defmodule BeamFsm.TcpServer do
         {:topology_map, <<"ST", payload_length::16-big, 6, topology_id::16-big, edges::binary>>},
         state
       ) do
-    IO.puts("topology map from Orchestrator")
-    IO.inspect(edges)
+    Logger.debug("Received topology map with #{byte_size(edges)} edge bytes")
     map = create_topology_map(topology_id, edges, Map.new())
     handle_nodes(state.nodes, map)
     {:noreply, %{state | topology_map: map}}

@@ -1,5 +1,7 @@
 defmodule BeamFsm.TcpConnection do
   alias BeamFsm.Acker
+  require Logger
+
   def start do
     spawn(fn -> await_socket() end)
   end
@@ -30,13 +32,13 @@ defmodule BeamFsm.TcpConnection do
         :ok
 
       {:tcp_error, ^socket, reason} ->
-        IO.inspect(reason, label: "TCP error")
+        Logger.error("TCP connection error: #{inspect(reason)}")
         :gen_tcp.close(socket)
     end
   end
 
   defp framer(socket, bytes, peer_id, buffer) do
-    IO.inspect(buffer <> bytes)
+    Logger.debug("TCP received #{byte_size(bytes)} bytes, buffered #{byte_size(buffer)}")
     extract_frames(socket, peer_id, buffer <> bytes)
   end
 
@@ -46,8 +48,7 @@ defmodule BeamFsm.TcpConnection do
 
   defp extract_frames(socket, peer_id, <<"ST", payload_length::16-big, data::binary>>)
        when byte_size(data) < payload_length do
-    IO.puts("not enough")
-    IO.inspect(<<"ST", payload_length::16-big, data::binary>>)
+    Logger.debug("Incomplete TCP frame: expected #{payload_length}, have #{byte_size(data)}")
     <<"ST", payload_length::16-big, data::binary>>
   end
 
@@ -83,8 +84,7 @@ defmodule BeamFsm.TcpConnection do
          <<"ST", 5::16-big, 1, topology_id::16-big, node_id::16-big>>,
          _peer_id
        ) do
-    IO.inspect(topology_id)
-    IO.inspect(node_id)
+    Logger.debug("Register node #{node_id} in topology #{topology_id}")
 
     registered = <<"ST", 1::16-big, 2>>
     :gen_tcp.send(socket, registered)
@@ -97,8 +97,9 @@ defmodule BeamFsm.TcpConnection do
          <<"ST", payload_length::16-big, 3, topology_data::binary>>,
          _peer_id
        ) do
-    IO.inspect(topology_data)
-    IO.puts("Now sending to Orchestrator")
+    Logger.debug(
+      "Forwarding topology payload (#{byte_size(topology_data)} bytes) to orchestrator"
+    )
 
     send(
       BeamFsm.OrchestratorClient,
@@ -113,13 +114,16 @@ defmodule BeamFsm.TcpConnection do
     :ok
   end
 
-  defp handle_bytes(_socket, <<"ST", 33::16-big, 7, rootId::binary-size(16), msgId::binary-size(16)>> ,_) do
-    Acker.begin_root(rootId,msgId)
+  defp handle_bytes(
+         _socket,
+         <<"ST", 33::16-big, 7, rootId::binary-size(16), msgId::binary-size(16)>>,
+         _
+       ) do
+    Acker.begin_root(rootId, msgId)
 
     :ok
   end
 
-  
   defp handle_bytes(socket, _bytes, _peer_id) do
     :gen_tcp.send(socket, "ERROR UNKNOWN_REQUEST")
   end
