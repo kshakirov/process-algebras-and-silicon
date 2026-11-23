@@ -2,12 +2,16 @@
 
 Source: <https://github.com/kshakirov/process-algebras-and-silicon/wiki>
 
-Snapshot time: 2026-09-08, Europe/Kiev.
+Snapshot updated: 2026-11-23, Europe/Kiev.
 
 ## Snapshot
 
-The remote Wiki currently contains these research pages:
+The remote Wiki contains architecture, engineering-decision, and research pages:
 
+- [Architecture](Architecture.md)
+- [Engineering Decisions](Engineering-Decisions.md)
+- [ADR-002 — Logical Topology Map](ADR-002-Logical-Topology-Map.md)
+- [ADR-002 — Логическая карта топологии](ADR-002-Logical-Topology-Map-RU.md)
 - [Actor–Mailbox Formal Model](Actor-Mailbox-Formal-Model.md)
 - [Formal Scheduler — переходы как ядро](Formal-Scheduler-—-переходы-как-ядро.md)
 
