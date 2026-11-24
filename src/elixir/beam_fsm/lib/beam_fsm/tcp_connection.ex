@@ -124,7 +124,46 @@ defmodule BeamFsm.TcpConnection do
     :ok
   end
 
+
+  defp handle_bytes(
+         _socket,
+         <<"ST", 35::16-big, 8, rootId::binary-size(16), msgId::binary-size(16),0,0>>,
+         _
+  ) do
+    Acker.complete(rootId, msgId, [])
+
+    :ok
+  end
+
+
+  
+  defp handle_bytes(
+         _socket,
+         <<"ST", _payload_length::16-big, 8, rootId::binary-size(16), msgId::binary-size(16),count::binary-size(2), children::binary>>,
+         _
+  ) do
+    <<count_int::16-big>> = count
+    case count_int * 16 == byte_size(children)  do
+      true -> 
+	children_list = parse_children(children,[],count_int)
+	Acker.complete(rootId, msgId, children_list)
+	:ok
+      _-> :error 
+    end
+  end
+
+  
+
   defp handle_bytes(socket, _bytes, _peer_id) do
     :gen_tcp.send(socket, "ERROR UNKNOWN_REQUEST")
   end
+
+  defp parse_children(<<>>, list, 0)do
+    list 
+  end
+
+  defp parse_children(<<child::binary-size(16), rest::binary>>, list, count ) when  count > 0  do
+    parse_children(rest, [child | list ], count - 1)
+  end
 end
+
