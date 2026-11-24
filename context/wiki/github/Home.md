@@ -1,18 +1,11 @@
 # Process Algebras and Silicon
 
-Внутренние материалы ведутся по-русски; публичные архитектурные страницы публикуются также по-английски.
+[Русская версия](Home-RU)
 
-## Architecture
+This Wiki covers the Elixir/BEAM component of Topological Pipeline. Elixir relays DATA between Go nodes and receives routing information from Prolog. Go and Prolog internals belong in their own Wikis.
 
-- [Architecture](Architecture)
-- [ADR-002 — Logical Topology Map](ADR-002-Logical-Topology-Map)
-- [ADR-002 — Логическая карта топологии](ADR-002-Logical-Topology-Map-RU)
+- [Architecture](Architecture) — how the Elixir component works today.
+- [Engineering Decisions](Engineering-Decisions) — the ADR registry and decision history.
+- [Research](Research) — models and open questions.
 
-## Engineering Decisions
-
-- [Engineering Decisions](Engineering-Decisions)
-
-## Research
-
-- [Actor–Mailbox Formal Model](Actor-Mailbox-Formal-Model)
-- [Formal Scheduler — переходы как ядро](Formal-Scheduler-—-переходы-как-ядро)
+For GitHub issues, use one ticket per topic: English first, Russian below.
