@@ -89,7 +89,7 @@ defmodule BeamFsm.TcpConnection do
     registered = <<"ST", 1::16-big, 2>>
     :gen_tcp.send(socket, registered)
 
-    send(BeamFsm.TcpServer, {:register, node_id, self()})
+    send(BeamFsm.TcpServer, {:register, node_id, topology_id, self()})
   end
 
   defp handle_bytes(
@@ -128,7 +128,7 @@ defmodule BeamFsm.TcpConnection do
   defp handle_bytes(
          _socket,
          <<"ST", 35::16-big, 8, rootId::binary-size(16), msgId::binary-size(16),0,0>>,
-         _
+        _
   ) do
     Acker.complete(rootId, msgId, [])
 

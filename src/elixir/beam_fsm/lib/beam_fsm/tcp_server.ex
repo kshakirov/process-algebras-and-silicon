@@ -35,9 +35,14 @@ defmodule BeamFsm.TcpServer do
   end
 
   @impl true
-  def handle_info({:register, node_id, pid}, state) do
-    nodes = Map.put(state.nodes, node_id, pid)
-    handle_nodes(nodes, state.topology_map)
+  def handle_info({:register, node_id, topology_id, pid}, state) do
+    nodes = Map.put(state.nodes, {node_id, topology_id}, pid)
+
+    case Map.fetch(state.topology_map, topology_id) do
+      {:ok, map} -> handle_nodes(nodes, map, topology_id)
+      :error -> :nothing
+    end
+
     Logger.debug("Registered nodes: #{inspect(Map.keys(nodes))}")
 
     {:noreply, %{state | nodes: nodes}}
@@ -50,13 +55,14 @@ defmodule BeamFsm.TcpServer do
       ) do
     Logger.debug("Received topology map with #{byte_size(edges)} edge bytes")
     map = create_topology_map(topology_id, edges, Map.new())
-    handle_nodes(state.nodes, map)
-    {:noreply, %{state | topology_map: map}}
+    handle_nodes(state.nodes, map,topology_id)
+    new_topology_map = Map.put(state.topology_map, topology_id, map)
+    {:noreply, %{state | topology_map: new_topology_map}}
   end
 
-  def handle_nodes(nodes, topology_map) do
+  def handle_nodes(nodes, topology_map, topology_id) do
     Enum.each(topology_map, fn {from, to} ->
-      case {Map.fetch(nodes, from), Map.fetch(nodes, to)} do
+      case {Map.fetch(nodes, {from, topology_id}), Map.fetch(nodes, {to,topology_id})} do
         {{:ok, source}, {:ok, destination}} -> send(source, {:peer, destination})
         _ -> :nothing
       end
