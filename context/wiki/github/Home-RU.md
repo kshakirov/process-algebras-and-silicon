@@ -1,11 +1,13 @@
-# Process Algebras and Silicon — по-русски
+# Process Algebras and Silicon
 
 [English](Home)
 
-Эта Wiki посвящена Elixir/BEAM-компоненту Topological Pipeline. Elixir пересылает DATA между Go-узлами и получает сведения для маршрутизации от Prolog. Внутреннее устройство Go и Prolog описывается в их собственных Wiki.
+Process Algebras and Silicon — Elixir/BEAM-компонент распределённой вычислительной системы. Мы строим её, чтобы исследовать, как формальные модели процессов и причинности воплощаются в исполняемых топологиях.
 
-- [Архитектура](Architecture-RU) — как устроен Elixir-компонент сейчас.
-- [Инженерные решения](Engineering-Decisions-RU) — реестр ADR и история решений.
-- [Исследования](Research-RU) — модели и открытые вопросы.
+| Компонент | Зона ответственности |
+|---|---|
+| [Herbrand Orchestrator](https://github.com/kshakirov/herbrand-orchestrator) · Prolog | Описывает логические топологии и выполняет логический вывод о них. |
+| [Process Algebras and Silicon](https://github.com/kshakirov/process-algebras-and-silicon) · Elixir/BEAM | Регистрирует узлы, маршрутизирует сообщения и отслеживает завершение распределённых вычислений. |
+| [Topological Pipeline](https://github.com/kshakirov/topological-pipeline) · Go | Исполняет вычислительные узлы и параллельно обрабатывает потоки данных. |
 
-В GitHub Issues ведём один тикет на тему: английский текст первым, русский ниже.
+Эта Wiki посвящена Elixir/BEAM-компоненту. Дальше — [Архитектура](Architecture-RU), [Инженерные решения](Engineering-Decisions-RU) и [Исследования](Research-RU).

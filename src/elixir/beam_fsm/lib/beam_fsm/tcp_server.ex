@@ -1,4 +1,5 @@
 defmodule BeamFsm.TcpServer do
+  alias DialyxirVendored.Warnings.MapUpdate
   use GenServer
   require Logger
 
@@ -19,7 +20,7 @@ defmodule BeamFsm.TcpServer do
 
     {:ok, listen_socket} = :gen_tcp.listen(@port, options)
     spawn(fn -> accept_loop(listen_socket) end)
-    {:ok, %{listen_socket: listen_socket, nodes: %{}, topology_map: %{}}}
+    {:ok, %{listen_socket: listen_socket, nodes: %{}, topology_map: %{}, origin_map: %{}}}
     #    {:ok, listen_socket}
   end
 
@@ -48,6 +49,13 @@ defmodule BeamFsm.TcpServer do
     {:noreply, %{state | nodes: nodes}}
   end
 
+  def handle_info({:remember_begin_node, topology_id,node_id, root_id}, state) do
+    origin_new_map = Map.put(state.origin_map, root_id, {node_id,topology_id})
+    Logger.debug("Origin map : #{inspect(Map.keys(origin_new_map))}")
+
+    {:noreply, %{state | origin_map: origin_new_map}}
+  end
+  
   @impl true
   def handle_info(
         {:topology_map, <<"ST", payload_length::16-big, 6, topology_id::16-big, edges::binary>>},
