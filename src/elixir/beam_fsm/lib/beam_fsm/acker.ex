@@ -70,7 +70,7 @@ defmodule BeamFsm.Acker do
           0 ->
             Logger.info("Acker GLOBAL_ACK root=#{Base.encode16(rootId)}")
             new_state = Map.delete(state, rootId)
-            {:reply, :ok, new_state}
+            {:reply, {:completed, rootId}, new_state}
 
           _ ->
             new_state = Map.put(state, rootId, intermediate_map_set)

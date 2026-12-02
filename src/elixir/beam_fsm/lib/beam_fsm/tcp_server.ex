@@ -49,6 +49,17 @@ defmodule BeamFsm.TcpServer do
     {:noreply, %{state | nodes: nodes}}
   end
 
+  def handle_info({:notify_global_ack, rootId}, state) do
+    case Map.fetch(state.origin_map, rootId) do
+      {:ok, {node_id,topology_id}} ->
+	case Map.fetch(state.nodes, {node_id,topology_id}) do
+	  {:ok, pid} -> send(pid, {:global_ack, rootId})
+	  {:noreply, state}
+	  _-> {:noreply, state}
+	end
+	_->{:noreply, state}
+      end
+  end
   def handle_info({:remember_begin_node, topology_id,node_id, root_id}, state) do
     origin_new_map = Map.put(state.origin_map, root_id, {node_id,topology_id})
     Logger.debug("Origin map : #{inspect(Map.keys(origin_new_map))}")

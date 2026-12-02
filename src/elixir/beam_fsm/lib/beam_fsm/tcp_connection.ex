@@ -27,6 +27,9 @@ defmodule BeamFsm.TcpConnection do
       {:data_from_prefix_generator, data} ->
         :gen_tcp.send(socket, data)
         loop(socket, peer_id, buffer)
+      {:global_ack, rootId} ->
+	:gen_tcp.send(socket, <<"ST",17::16-big,9,rootId::binary-size(16) >>)
+	loop(socket, peer_id, buffer)
 
       {:tcp_closed, ^socket} ->
         :ok
@@ -131,9 +134,12 @@ defmodule BeamFsm.TcpConnection do
          <<"ST", 35::16-big, 8, rootId::binary-size(16), msgId::binary-size(16),0,0>>,
         _
   ) do
-    Acker.complete(rootId, msgId, [])
+    case Acker.complete(rootId, msgId, []) do
+      {:completed, rootId} -> send(BeamFsm.TcpServer, {:notify_global_ack, rootId})
+      :ok
+      _  ->   :ok
+    end
 
-    :ok
   end
 
 
