@@ -32,12 +32,12 @@ defmodule BeamFsm.TcpConnectionFramerTest do
     send(context.handler, {:tcp, context.socket, first})
 
     assert {:error, :timeout} = :gen_tcp.recv(context.client, 0, 100)
-    refute_receive {:register, _, _}, 0
+    refute_receive {:register, _, _, _}, 0
 
     send(context.handler, {:tcp, context.socket, rest})
 
     assert {:ok, @registered} = :gen_tcp.recv(context.client, byte_size(@registered), 1_000)
-    assert_receive {:register, 3, handler} when handler == context.handler
+    assert_receive {:register, 3, 1, handler} when handler == context.handler
   end
 
   test "processes both frames from one TCP delivery", context do
@@ -45,7 +45,7 @@ defmodule BeamFsm.TcpConnectionFramerTest do
 
     expected = @registered <> @registered
     assert {:ok, ^expected} = :gen_tcp.recv(context.client, byte_size(expected), 1_000)
-    assert_receive {:register, 3, handler} when handler == context.handler
-    assert_receive {:register, 3, handler} when handler == context.handler
+    assert_receive {:register, 3, 1, handler} when handler == context.handler
+    assert_receive {:register, 3, 1, handler} when handler == context.handler
   end
 end
