@@ -2,6 +2,8 @@
 
 [Русская версия](Architecture-RU)
 
+- [Functional and Component Architecture](Functional-Component-Architecture)
+
 Current validated path:
 
 ```text
