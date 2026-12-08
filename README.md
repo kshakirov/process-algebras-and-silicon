@@ -1,19 +1,16 @@
 
 # Process Algebras and Silicon
 
-Formal verification, concurrency models, and hardware-level memory behavior studies.
+[Русская версия](README.ru.md)
 
-## About the Project
-This repository is an academic and engineering log exploring the fundamental dualism of concurrent systems: the trade-off between the mathematical abstractions of process calculi and the real-world microarchitectural constraints of physical silicon.
+The Elixir/BEAM component of GO STORM, a distributed computing system built around executable topologies. This component registers nodes, routes data along logical topology edges, tracks computation completion, and returns global acknowledgements to the initiating node.
 
-The project moves symmetrically through three domains:
-1. **Silicon Physics:** Weak memory models (ARM), Total Store Order (x86), Store Buffers, and memory fences (`FENCE`).
-2. **Process Algebras:** Hoare's Communicating Sequential Processes (CSP), Rendezvous channels, Deadlocks, and Livelocks ($\tau$-steps).
-3. **Formal Verification:** Model Checking (NuSMV/nuXmv, SPIN) using Linear Temporal Logic (LTL) specifications.
+| Component | Role |
+|---|---|
+| [Herbrand Orchestrator](https://github.com/kshakirov/herbrand-orchestrator) · Prolog | Describes and reasons about logical topologies. |
+| Process Algebras and Silicon · Elixir/BEAM | Coordinates nodes, routes messages, and tracks completion. |
+| [Topological Pipeline](https://github.com/kshakirov/topological-pipeline) · Go | Runs computational nodes and processes data streams. |
 
-## Repository Structure
-* `/labs` — Executable virtual machine emulators (Python) and formal models (`.smv`).
-* `/docs` — LaTeX sources and compiled architectural manifestos.
+Start with the [component architecture](docs/architecture/components.en.md), the [engineering decisions](docs/adr/), or the [GitHub Wiki](https://github.com/kshakirov/process-algebras-and-silicon/wiki).
 
----
-*Maintained via Emacs under Linux environment.*
+The original research on process algebras, formal verification, and hardware memory models remains part of the project. See [Research](https://github.com/kshakirov/process-algebras-and-silicon/wiki/Research).
