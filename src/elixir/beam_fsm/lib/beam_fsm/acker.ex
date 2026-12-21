@@ -1,6 +1,5 @@
 defmodule BeamFsm.Acker do
   use GenServer
-  require Logger
 
   def start_link(_args) do
     GenServer.start_link(__MODULE__, :ok, name: __MODULE__)
@@ -28,7 +27,6 @@ defmodule BeamFsm.Acker do
   end
 
   def handle_call({:begin_root, rootId, msgId}, _, state) when not is_map_key(state, rootId) do
-    Logger.info("Acker BEGIN root=#{Base.encode16(rootId)} message=#{Base.encode16(msgId)}")
     new_state = Map.put(state, rootId, MapSet.new([msgId]))
     {:reply, :ok, new_state}
   end
@@ -68,7 +66,6 @@ defmodule BeamFsm.Acker do
 
         case MapSet.size(intermediate_map_set) do
           0 ->
-            Logger.info("Acker GLOBAL_ACK root=#{Base.encode16(rootId)}")
             new_state = Map.delete(state, rootId)
             {:reply, {:completed, rootId}, new_state}
 
