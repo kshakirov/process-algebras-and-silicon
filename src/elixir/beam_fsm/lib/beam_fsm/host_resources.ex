@@ -1,27 +1,35 @@
 defmodule BeamFsm.HostResources do
   use GenServer
-  require Logger
 
   def start_link(_args) do
     GenServer.start_link(__MODULE__, :ok, name: __MODULE__)
   end
-  @impl true 
-  def init(:ok) do
 
-    state = %{cpu: cpu_stat()}
-    {:ok,state}
+  @impl true
+  def init(:ok) do
+    {total_memory, available_memory} = memory_stat()
+
+    state = %{
+      cpu: cpu_stat(),
+      total_memory: total_memory,
+      available_memory: available_memory
+    }
+
+    {:ok, state}
   end
 
   defp cpu_stat do
-    IO.puts("Collecting CPU info")
-    case :os.type() do
-      {:unix, :darwin} -> 
-	{proc_str, 0} = System.cmd("sysctl", ["-n", "hw.logicalcpu"])
-	proc_str |> String.trim() |> String.to_integer()
-	
-      {:unix, :linux}-> IO.puts("linex")
-      0
+    case :erlang.system_info(:logical_processors) do
+      count when is_integer(count) -> count
+      :unknown -> System.schedulers_online()
     end
   end
-  
+
+  defp memory_stat do
+    memory_data = :memsup.get_system_memory_data()
+    available_memory = Keyword.fetch!(memory_data, :available_memory)
+    total_memory = Keyword.fetch!(memory_data, :system_total_memory)
+
+    {total_memory, available_memory}
+  end
 end
