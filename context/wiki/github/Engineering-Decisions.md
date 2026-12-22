@@ -7,6 +7,7 @@
 
 New ADRs use: Context → Decision → Rationale → Consequences → Status. Proposed means under discussion; Accepted means agreed; Implemented means the decision has been implemented. Existing ADR identifiers and statuses are retained.
 
-Next planned ADR: Node Registration and TCP Connection Binding.
+Next planned numbered ADR: Node Registration and TCP Connection Binding. The new deployment ADR remains unnumbered to avoid colliding with that sequence.
 
 - [ADR-003](ADR-003-Global-ACK) — Global acknowledgement delivery — Implemented.
+- [ADR — Native Distributed BEAM and Deployment](../../../docs/adr/native-distributed-beam-deployment.en.md) — Accepted; implementation in progress. Identifier intentionally unassigned.
